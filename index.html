@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ujian OSN Provinsi — IPA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EFF3EA;
+    --paper-2:#E4EADB;
+    --ink:#1F3D2B;
+    --ink-soft:#4C6857;
+    --line:#C9D3BE;
+    --gold:#DE9F32;
+    --gold-deep:#B87E1E;
+    --coral:#C24B3F;
+    --navy:#2C4A6E;
+    --card:#FBFAF4;
+    --radius:14px;
+    --shadow:0 2px 0 var(--line), 0 10px 24px -14px rgba(31,61,43,.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      linear-gradient(var(--paper) 1px, transparent 1px) 0 0/100% 34px,
+      var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+  }
+  .app{max-width:1080px;margin:0 auto;padding:28px 20px 60px;}
+
+  /* ---------- Header ---------- */
+  header.top{
+    display:flex;align-items:flex-start;justify-content:space-between;
+    gap:20px;flex-wrap:wrap;
+    border-bottom:3px solid var(--ink);
+    padding-bottom:16px;margin-bottom:22px;
+  }
+  .brand-eyebrow{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--gold-deep);font-weight:600;
+  }
+  h1.title{
+    font-family:'Fraunces',serif;font-weight:700;font-size:clamp(26px,4vw,38px);
+    margin:2px 0 4px;line-height:1.05;
+  }
+  .subtitle{color:var(--ink-soft);font-size:14px;}
+  .timer-wrap{display:flex;align-items:center;gap:14px;}
+  .timer-ring{position:relative;width:76px;height:76px;flex:none;}
+  .timer-ring svg{width:100%;height:100%;transform:rotate(-90deg);}
+  .timer-ring circle{fill:none;stroke-width:6;}
+  .timer-ring .track{stroke:var(--line);}
+  .timer-ring .prog{stroke:var(--gold-deep);stroke-linecap:round;transition:stroke-dashoffset 1s linear, stroke .3s;}
+  .timer-ring.warn .prog{stroke:var(--coral);}
+  .timer-num{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13px;
+  }
+  .timer-label{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;}
+
+  /* ---------- Layout ---------- */
+  .layout{display:grid;grid-template-columns:200px 1fr;gap:22px;align-items:start;}
+  @media (max-width:760px){.layout{grid-template-columns:1fr;}}
+
+  .navi{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px;box-shadow:var(--shadow);position:sticky;top:16px;
+  }
+  .navi h3{margin:0 0 10px;font-family:'IBM Plex Mono',monospace;font-size:11px;
+    text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft);}
+  .grid-nums{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+  .qbtn{
+    aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:var(--paper-2);
+    font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:var(--ink);
+    cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;
+  }
+  .qbtn:hover{border-color:var(--gold-deep);}
+  .qbtn.current{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .qbtn.answered:not(.current){background:#DCEAD8;border-color:#9FC29A;}
+  .qbtn.correct{background:#DCEAD8;border-color:#4C8A57;color:#2A5230;}
+  .qbtn.wrong{background:#F3D9D3;border-color:var(--coral);color:#7A2E23;}
+  .legend{margin-top:12px;font-size:11px;color:var(--ink-soft);display:flex;flex-direction:column;gap:4px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .dot{width:9px;height:9px;border-radius:3px;display:inline-block;}
+
+  /* ---------- Question card ---------- */
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:26px 26px 22px;box-shadow:var(--shadow);min-height:420px;
+    display:flex;flex-direction:column;
+  }
+  .qmeta{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;}
+  .qnum{
+    font-family:'Fraunces',serif;font-weight:700;font-size:22px;color:var(--gold-deep);
+  }
+  .qtag{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;}
+  .qtext{font-size:16px;line-height:1.65;margin-bottom:16px;}
+  .diagram{
+    background:var(--paper-2);border:1px dashed var(--line);border-radius:10px;
+    padding:14px;margin-bottom:18px;display:flex;justify-content:center;overflow-x:auto;
+  }
+  .diagram svg{max-width:100%;height:auto;}
+  .diagram table{border-collapse:collapse;font-size:14px;background:var(--card);}
+  .diagram th,.diagram td{border:1px solid var(--ink-soft);padding:6px 14px;text-align:left;}
+  .diagram th{background:var(--ink);color:var(--paper);}
+
+  .answers{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:auto;}
+  @media (max-width:520px){.answers{grid-template-columns:1fr;}}
+  .field label{
+    display:block;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;
+    color:var(--ink-soft);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em;
+  }
+  .field input{
+    width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:8px;
+    font-family:'Inter',sans-serif;font-size:14px;background:var(--paper);color:var(--ink);
+  }
+  .field input:focus{outline:none;border-color:var(--gold-deep);background:#fff;}
+  .field input:disabled{background:var(--paper-2);color:var(--ink-soft);}
+  .field.right input{border-color:#4C8A57;background:#EEF6EC;}
+  .field.wrongfield input{border-color:var(--coral);background:#FBEEEC;}
+  .correct-note{font-size:12px;margin-top:6px;color:#2A5230;font-family:'IBM Plex Mono',monospace;}
+
+  .navbtns{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:10px;flex-wrap:wrap;}
+  button.nav{
+    font-family:'Inter',sans-serif;font-weight:600;font-size:14px;padding:11px 18px;
+    border-radius:9px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);
+    cursor:pointer;transition:.15s;
+  }
+  button.nav:hover{background:var(--ink);color:var(--paper);}
+  button.nav:disabled{opacity:.35;cursor:not-allowed;}
+  button.primary{background:var(--gold-deep);border-color:var(--gold-deep);color:#fff;}
+  button.primary:hover{background:#96690f;border-color:#96690f;}
+  button.submit{background:var(--coral);border-color:var(--coral);color:#fff;}
+  button.submit:hover{background:#96382e;border-color:#96382e;}
+
+  /* ---------- Intro / Results ---------- */
+  .intro-card, .results{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:34px;box-shadow:var(--shadow);
+  }
+  .intro-card ul{line-height:1.9;padding-left:20px;}
+  .start-row{display:flex;justify-content:flex-end;margin-top:22px;}
+
+  .score-hero{
+    text-align:center;padding:26px 10px 30px;border-bottom:2px solid var(--line);margin-bottom:22px;
+  }
+  .score-hero .big{font-family:'Fraunces',serif;font-weight:700;font-size:56px;color:var(--gold-deep);line-height:1;}
+  .score-hero .lbl{font-family:'IBM Plex Mono',monospace;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft);margin-top:8px;}
+  .review-item{border-bottom:1px solid var(--line);padding:18px 0;}
+  .review-item:last-child{border-bottom:none;}
+  .review-head{display:flex;gap:10px;align-items:baseline;margin-bottom:8px;}
+  .review-num{font-family:'Fraunces',serif;font-weight:700;color:var(--gold-deep);}
+  .badge{font-family:'IBM Plex Mono',monospace;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600;}
+  .badge.ok{background:#DCEAD8;color:#2A5230;}
+  .badge.bad{background:#F3D9D3;color:#7A2E23;}
+  .ans-row{display:flex;gap:24px;flex-wrap:wrap;font-size:13px;margin:8px 0;font-family:'IBM Plex Mono',monospace;}
+  .ans-row .yours{color:var(--coral);}
+  .ans-row .keys{color:#2A5230;}
+  .explain{background:var(--paper-2);border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.6;margin-top:8px;}
+  .explain b{color:var(--gold-deep);}
+
+  .hidden{display:none !important;}
+  ::selection{background:var(--gold);color:#fff;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div>
+      <div class="brand-eyebrow">Pusat Prestasi Nasional · Simulasi</div>
+      <h1 class="title">Ujian OSN Provinsi — IPA</h1>
+      <div class="subtitle">30 soal isian singkat · Jenjang SD · Format jawaban (A) … ; (B) …</div>
+    </div>
+    <div class="timer-wrap hidden" id="timerWrap">
+      <div>
+        <div class="timer-label">Sisa waktu</div>
+        <div class="timer-label" id="answeredCount" style="margin-top:2px;">0 / 30 terjawab</div>
+      </div>
+      <div class="timer-ring" id="timerRing">
+        <svg viewBox="0 0 80 80">
+          <circle class="track" cx="40" cy="40" r="34"></circle>
+          <circle class="prog" id="timerProg" cx="40" cy="40" r="34" stroke-dasharray="213.6" stroke-dashoffset="0"></circle>
+        </svg>
+        <div class="timer-num" id="timerNum">60:00</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- INTRO -->
+  <div class="intro-card" id="intro">
+    <h2 style="font-family:'Fraunces',serif;margin-top:0;">Sebelum mulai</h2>
+    <ul>
+      <li>Ujian terdiri dari <b>30 soal</b>, masing-masing meminta dua jawaban isian, <b>(A)</b> dan <b>(B)</b>.</li>
+      <li>Beberapa soal disertai diagram, grafik, atau tabel — perhatikan baik-baik sebelum menjawab.</li>
+      <li>Waktu pengerjaan <b>60 menit</b>. Ujian akan otomatis dikumpulkan saat waktu habis.</li>
+      <li>Kamu bisa berpindah antar soal bebas menggunakan panel nomor di sisi kiri sebelum menekan <b>Kumpulkan Ujian</b>.</li>
+      <li>Setelah dikumpulkan, kunci jawaban dan pembahasan setiap soal akan langsung ditampilkan.</li>
+    </ul>
+    <div class="start-row">
+      <button class="nav primary" onclick="startExam()">Mulai Ujian →</button>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="layout hidden" id="examLayout">
+    <div class="navi">
+      <h3>Navigasi soal</h3>
+      <div class="grid-nums" id="gridNums"></div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--ink)"></i> Sedang dibuka</span>
+        <span><i class="dot" style="background:#DCEAD8;border:1px solid #9FC29A"></i> Sudah diisi</span>
+        <span><i class="dot" style="background:var(--paper-2);border:1px solid var(--line)"></i> Belum diisi</span>
+      </div>
+      <button class="nav submit" style="width:100%;margin-top:14px;" onclick="confirmSubmit()">Kumpulkan Ujian</button>
+    </div>
+
+    <div class="card" id="card">
+      <!-- filled by JS -->
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results hidden" id="results"></div>
+
+</div>
+
+<script>
+/* ===================== DATA ===================== */
+const QUESTIONS = [
+{n:1, tag:"Ekologi", text:`Perhatikan jaring-jaring makanan berikut. Berdasarkan jaring-jaring makanan tersebut, terdapat sejumlah …(A)… rantai makanan, dan terdapat sejumlah …(B)… hewan yang bertindak sebagai konsumen puncak.`,
+  diagram:"foodweb", answer:["8","4"],
+  explain:"Telusuri tiap lintasan dari Rumput/Padi hingga berakhir pada hewan yang tidak dimakan hewan lain. Ada 8 lintasan rantai makanan berbeda, dan 4 hewan (Serigala, Elang, Ular, Burung Pemakan Serangga) menempati posisi konsumen puncak karena tidak dimangsa hewan lain dalam jaring tersebut."},
+{n:2, tag:"Imunologi", text:`Berbagai usaha dilakukan untuk pencegahan penyakit menular, diantaranya adalah dengan memanfaatkan kuman yang telah dilemahkan daya serangnya kemudian diberikan pada orang yang belum pernah terserang penyakit tersebut. Teknik ini dikenal dengan istilah …(A)… dan termasuk tipe membangun sistem imunitas aktif …(B)….`,
+  answer:["imunisasi / vaksinasi","buatan"],
+  explain:"Memberikan patogen yang dilemahkan disebut imunisasi/vaksinasi. Karena tubuh sengaja dirangsang membentuk antibodinya sendiri melalui intervensi manusia (bukan terpapar penyakit secara alami), ini termasuk imunitas aktif buatan."},
+{n:3, tag:"Ekologi", text:`Unsur yang terlibat dalam siklus materi pada ekosistem namun tidak memiliki bentuk gas pada adalah …(A)…, sedangkan unsur yang diserap oleh tumbuhan selalu dalam bentuk gas adalah …(B)….`,
+  answer:["fosfor","karbon"],
+  explain:"Siklus fosfor tidak memiliki fase gas signifikan — fosfor berpindah melalui pelapukan batuan dan larutan tanah/air. Sebaliknya, karbon selalu diserap tumbuhan dalam bentuk gas CO₂ saat fotosintesis."},
+{n:4, tag:"Fisiologi Tumbuhan", text:`Gangguan fotosintesis akibat intensitas cahaya matahari yang terlalu tinggi dikenal dengan istilah fotorespirasi. Pada fotorespirasi oksigen hasil reaksi terang fotosintesis tidak dapat dilepaskan ke lingkungan, selain itu …(A)… yang diperlukan untuk reaksi gelap fotosintesis juga tidak dapat masuk ke dalam. Hambatan pertukaran gas tersebut juga terjadi akibat menutupnya struktur …(B)… sebagai respon untuk mengurangi resiko dehidrasi.`,
+  answer:["karbon dioksida / CO2","stomata"],
+  explain:"Reaksi gelap (siklus Calvin) membutuhkan CO₂. Saat cuaca panas dan kering, stomata menutup untuk mengurangi penguapan air, namun penutupan ini juga menghambat masuknya CO₂ dan keluarnya O₂."},
+{n:5, tag:"Zoologi", text:`Beberapa serangga melakukan metamorfosis tidak sempurna, dimana proses tersebut hanya melalui tiga tahapan yaitu, telur, …(A)…, dewasa. Serangga yang melakukan metamorfosis tidak sempurna termasuk ke dalam kelompok …(B)….`,
+  answer:["nimfa / nymphae","hemimetabola / eksopterygota"],
+  explain:"Tahapan metamorfosis tidak sempurna: telur → nimfa → dewasa (imago), tanpa fase pupa/kepompong. Kelompok serangga ini disebut hemimetabola (eksopterygota), contohnya belalang dan kecoa."},
+{n:6, tag:"Zoologi", text:`Burung Jalak Bali dan Burung Merak merupakan spesies khas di Indonesia. Keduanya memiliki corak warna yang indah. Burung Jalak Bali hanya ditemukan di Bali, sedangkan Burung Merak tersebar di beberapa pulau. Kedua hewan tersebut masuk ke dalam Kelas …(A)…. Kelompok kelas tersebut memiliki panas tubuh yang dihasilkan dari metabolismenya sendiri atau disebut memiliki mekanisme …(B)….`,
+  answer:["aves","endoterm"],
+  explain:"Burung tergolong Kelas Aves. Aves (dan mamalia) adalah hewan endoterm — suhu tubuhnya diatur secara internal melalui metabolisme, bukan bergantung pada suhu lingkungan (ektoterm)."},
+{n:7, tag:"Taksonomi", text:`Perhatikan tabel berikut. Spesies Orang Utan pada pulau yang berbeda tersebut menunjukkan keanekaragaman taksonomi pada tingkatan …(A)…. Hewan Tarsius pada tabel tersebut termasuk ke dalam Ordo …(B)….`,
+  diagram:"table_orangutan", answer:["spesies","primata"],
+  explain:"Orang Utan Sumatera dan Kalimantan adalah spesies berbeda dalam genus yang sama — menunjukkan keanekaragaman di tingkat spesies. Tarsius, Orang Utan, dan Owa Jawa sama-sama berordo Primata."},
+{n:8, tag:"Botani", text:`Daun A dan Daun B memiliki tulang daun sejajar. Berdasarkan daun lembaganya dapat dikategorikan ke dalam kelompok tumbuhan …(A)…, sedangkan Daun C memiliki tulang daun berbentuk …(B)….`,
+  diagram:"leaves", answer:["monokotil","menjari"],
+  explain:"Tulang daun sejajar merupakan ciri khas tumbuhan berkeping satu (monokotil), seperti kelapa sawit dan pandan. Daun pepaya (Daun C) memiliki tulang daun menjari (palmatus) yang menyebar dari satu titik seperti jari tangan."},
+{n:9, tag:"Fisiologi Hewan", text:`Perhatikan grafik detak jantung tikus berikut. Tikus percobaan disuntikkan larutan adrenalin ketika detak jantungnya 330 bpm, dan pengukuran pada grafik menunjukkan detak jantung hingga 500 bpm. Hormon yang diberikan pada tikus tersebut selain meningkatkan detak jantung, juga membuat tekanan darah tikus akan …(A)… melalui mekanisme vasokonstriksi pembuluh darah perifer. Hormon tersebut dihasilkan oleh …(B)….`,
+  diagram:"heart_adrenalin", answer:["meningkat / naik","kelenjar endokrin / adrenal"],
+  explain:"Adrenalin menyempitkan pembuluh darah perifer (vasokonstriksi), sehingga resistensi pembuluh naik dan tekanan darah meningkat bersamaan dengan naiknya detak jantung. Adrenalin (epinefrin) dihasilkan oleh kelenjar adrenal (anak ginjal), bagian dari sistem endokrin."},
+{n:10, tag:"Fisiologi Manusia", text:`Ketika Sinta bermain di luar dan cuaca panas, tubuhnya mulai berkeringat dan wajahnya memerah. Ketika ia masuk ruangan ber-AC, tubuhnya mulai terasa dingin. Berkeringat saat panas dan berhenti berkeringat saat dingin adalah bentuk respons tubuh dalam mekanisme …(A)…. Fungsi dari proses tersebut adalah untuk menurunkan …(B)….`,
+  answer:["regulasi / osmoregulasi / homeostasis","suhu tubuh"],
+  explain:"Berkeringat adalah bagian dari termoregulasi (bagian dari homeostasis) — mekanisme tubuh menjaga suhu internal tetap stabil. Penguapan keringat membantu melepaskan panas sehingga suhu tubuh turun."},
+{n:11, tag:"Adaptasi", text:`Erick baru saja memelihara kelinci. Ketika siang hari, kelinci tersebut beraktifitas di luar rumah. Suhu udara pada siang hari itu tercatat mencapai 39°C. Erick mengamati bahwa kelinci peliharaannya bernapas terengah-engah saat cuaca panas dan lebih sering menjilat rambutnya saat panas. Perubahan perilaku kelinci pada suhu panas tersebut merupakan salah satu bentuk adaptasi …(A)…. Fungsi dari proses menjilat rambut yang dilakukan oleh kelinci tersebut saat suhu panas berfungsi untuk …(B)….`,
+  answer:["perilaku / tingkah laku","menurunkan suhu tubuh"],
+  explain:"Terengah-engah dan menjilati bulu adalah perubahan tingkah laku, sehingga disebut adaptasi perilaku (behavioral adaptation). Air liur yang menguap dari bulu membantu mendinginkan tubuh, mirip prinsip berkeringat."},
+{n:12, tag:"Bioteknologi", text:`Harun mencoba untuk membuat roti berdasarkan apa yang dia lihat pada toko roti. Seingat Harun, adonan roti yang telah dibuat dicampurkan dengan bahan yang disebut ragi. Setelah mencari tahu, Harun mengetahui bahwa ragi memiliki komposisi yang berisi organisme dari Kingdom …(A)…. Adonan roti yang dicampurkan dengan ragi setelah beberapa hari, terlihat membesar dan terasa agak hangat. Hal tersebut ternyata disebabkan karena adanya kandungan …(B)… yang menumpuk dan dihasilkan selama proses pembuatan roti tersebut.`,
+  answer:["fungi","karbon dioksida / CO2"],
+  explain:"Ragi roti adalah khamir (Saccharomyces cerevisiae), anggota Kingdom Fungi. Melalui fermentasi, khamir mengubah gula menjadi CO₂ dan sedikit panas — gas CO₂ inilah yang membuat adonan mengembang."},
+{n:13, tag:"Bioteknologi Medis", text:`Riza didiagnosis menderita leukimia. Dokter mencoba pendekatan bioteknologi berbasis modifikasi genetik agar sel tubuh Riza dapat mengenali dan melawan sel kanker. Sel tubuh yang dimodifikasi genetiknya pada tubuh Riza adalah sel …(A)…. Dokter akan mencoba memodifikasi sel tersebut pada tempat pertama kali sel tersebut dibuat, yaitu pada …(B)….`,
+  answer:["darah putih / leukosit","sumsum tulang"],
+  explain:"Terapi yang dimaksud adalah terapi sel CAR-T, yang memodifikasi sel darah putih (leukosit/limfosit T) agar dapat mengenali sel kanker. Sel darah, termasuk leukosit, pertama kali diproduksi di sumsum tulang (sumsum tulang belakang/bone marrow)."},
+{n:14, tag:"Ekologi", text:`Gambar tersebut merupakan potongan buah Ficus sp. Bunga di dalam buah diserbuki oleh hewan Avertebrata dari Kelas …(A)…, yang masuk untuk bertelur di dalamnya, sehingga hewan tersebut dengan tanaman Ficus memiliki hubungan ekologi …(B)….`,
+  diagram:"fig_wasp", answer:["insecta","mutualisme"],
+  explain:"Penyerbuk khas buah Ficus (tin) adalah tawon ara (fig wasp), anggota Kelas Insecta. Keduanya saling menguntungkan: tawon mendapat tempat bertelur, tanaman Ficus terbantu penyerbukannya — hubungan ini disebut mutualisme."},
+{n:15, tag:"Fisiologi", text:`Perhatikan grafik detak jantung Tom saat menaiki roller coaster. Sesaat setelah dimulai, detak jantung Tom meningkat dan mencapai puncak tertingginya pada sekitar jam …(A)…. Saat selesai wahana, detak jantung menurun, salah satunya disebabkan karena rendahnya kadar hormon …(B)….`,
+  diagram:"heart_rollercoaster", answer:["19:21:03","adrenalin / epinefrin / noradrenalin / norepinefrin"],
+  explain:"Dari grafik, puncak tertinggi detak jantung Tom (garis biru) terjadi sekitar pukul 19:21:03. Setelah wahana selesai, kadar adrenalin/noradrenalin (hormon respons 'fight-or-flight') menurun sehingga detak jantung kembali melambat."},
+{n:16, tag:"Mekanika", text:`Sebuah balok bermassa 5 kg diam pada lantai licin, didorong dengan gaya F = 3 N. Jika gaya dorong F arah ke kanan seperti gambar (I), maka kondisi balok akan bergerak …(A)…. Namun, jika arah F ke kiri seperti gambar (II), maka kondisi balok akan bergerak …(B)….`,
+  diagram:"block_force", answer:["dipercepat ke kanan","dipercepat ke kiri"],
+  explain:"Karena lantai licin (tanpa gesekan) dan ada resultan gaya searah dorongan, Hukum II Newton (F=ma) berlaku: balok mengalami percepatan searah gaya F — dipercepat ke kanan pada (I), dan dipercepat ke kiri pada (II)."},
+{n:17, tag:"Mekanika", text:`Maya melepaskan balok dari tiga ketinggian berbeda (20 cm, 40 cm, 60 cm) pada papan miring. Balok yang menunjukkan kecepatan tertinggi saat mencapai dasar lantai adalah balok pada ketinggian …(A)…, sedangkan yang menempuh jarak terjauh setelah mencapai lantai adalah balok pada ketinggian …(B)….`,
+  diagram:"incline", answer:["60 cm","60 cm"],
+  explain:"Berdasarkan kekekalan energi mekanik, mgh = ½mv², semakin tinggi titik lepas maka semakin besar kecepatan di dasar (v ∝ √h). Balok dari 60 cm punya kecepatan terbesar, sehingga juga menempuh jarak luncur terjauh di lantai (energi kinetik terbesar)."},
+{n:18, tag:"Pesawat Sederhana", text:`Siswa mengangkat ember berisi air massa 10 kg dari kedalaman 5 m menggunakan katrol. Kelompok Gamma memakai katrol tetap, kelompok Theta memakai katrol majemuk. Kelompok …(A)… membutuhkan tali lebih panjang untuk mengangkat ember, sedangkan kelompok …(B)… membutuhkan gaya lebih besar.`,
+  diagram:"pulley", answer:["Theta","Gamma"],
+  explain:"Katrol majemuk (Theta) melipatgandakan panjang tali yang ditarik karena tali melalui beberapa lintasan katrol, meski gaya yang dibutuhkan lebih kecil. Katrol tetap (Gamma) tidak mengubah besar gaya (gaya = berat beban), sehingga gaya yang dibutuhkan kelompok Gamma lebih besar dibanding Theta."},
+{n:19, tag:"Gelombang", text:`Gelombang transversal dan longitudinal merupakan gelombang berdasarkan …(A)…. Sedangkan, gelombang mekanik dan elektromagnetik dibedakan berdasarkan …(B)….`,
+  answer:["arah perambatannya (arah getar terhadap arah rambat)","medium perambatannya"],
+  explain:"Transversal vs longitudinal dibedakan dari arah getar terhadap arah rambatnya. Mekanik vs elektromagnetik dibedakan dari kebutuhan medium — gelombang mekanik butuh medium, elektromagnetik tidak."},
+{n:20, tag:"Optik", text:`Sinta menemukan kaca pembesar. Ia melihat huruf koran tampak jelas hanya pada jarak tertentu. Hal ini dikarenakan kaca pembesar yang digunakan Sinta menggunakan lensa …(A)… yang membuat sifat bayangan menjadi …(B)….`,
+  answer:["lensa cembung","maya, tegak, diperbesar"],
+  explain:"Kaca pembesar (lup) menggunakan lensa cembung (konveks). Saat benda berada di antara titik fokus dan lensa (jarak yang tepat), bayangan yang terbentuk bersifat maya, tegak, dan diperbesar."},
+{n:21, tag:"Fluida Statis", text:`Perhatikan gambar bejana berhubungan. Tekanan pada titik A, B, C, dan D bernilai …(X)…. Jika pada ketinggian h tekanannya bernilai p, maka tekanan pada titik ½h akan bernilai …(Y)….`,
+  diagram:"manometer", answer:["sama","0,5 p"],
+  explain:"Pada bejana berhubungan, titik-titik yang berada pada kedalaman/ketinggian yang sama dari permukaan zat cair memiliki tekanan hidrostatis yang sama. Karena tekanan hidrostatis sebanding lurus dengan kedalaman (P = ρgh), pada ketinggian setengahnya tekanan menjadi setengah pula, yaitu 0,5p."},
+{n:22, tag:"Fluida", text:`Gambar kiri: mobil diangkat dengan sistem hidrolik — menunjukkan prinsip hukum …(X)…. Gambar kanan: kapal laut berada dalam dry dock — menunjukkan prinsip hukum …(Y)….`,
+  diagram:"hydraulic", answer:["Pascal","Archimedes"],
+  explain:"Dongkrak/sistem hidrolik bekerja berdasarkan Hukum Pascal (tekanan diteruskan sama besar ke segala arah dalam fluida tertutup). Kapal yang mengapung/berada di dok memanfaatkan prinsip gaya apung Hukum Archimedes."},
+{n:23, tag:"Kalor", text:`Grafik menggambarkan perubahan suhu karena perubahan energi pada air. Proses yang terjadi pada Fase 1 adalah …(A)…, sedangkan pada Fase 2 adalah …(B)….`,
+  diagram:"heating_curve", answer:["melebur / mencair","menguap / evaporasi"],
+  explain:"Pada grafik kalor, bagian yang datar (suhu tetap meski energi bertambah) adalah fase perubahan wujud. Fase 1 (suhu lebih rendah) adalah peleburan es menjadi air; Fase 2 (suhu 100°C) adalah penguapan air menjadi uap."},
+{n:24, tag:"Kalor", text:`Tabel menunjukkan data kalor laten beberapa logam. Jika massa logam sama besar, logam dengan kebutuhan kalor terbesar untuk merubah wujudnya adalah …(A)…, sedangkan logam dengan kebutuhan kalor terkecil adalah …(B)….`,
+  diagram:"table_latent", answer:["emas","tembaga"],
+  explain:"Kalor yang dibutuhkan Q = m·L. Untuk massa sama, semakin besar kalor laten (L) semakin besar kalor yang dibutuhkan. Emas memiliki L tertinggi (628.000 J/kg) sehingga butuh kalor terbesar; tembaga terendah (207.000 J/kg) sehingga butuh kalor terkecil."},
+{n:25, tag:"Kalor", text:`Dua logam (kuningan dan baja) disatukan menjadi lempeng bimetal dan diberi panas. Kuningan lebih mudah memuai daripada baja. Peristiwa pendinginan ditunjukkan oleh huruf …(X)…, sedangkan pemanasan ditunjukkan oleh huruf …(Y)….`,
+  diagram:"bimetal", answer:["C","B"],
+  explain:"Saat dipanaskan, logam yang lebih mudah memuai (kuningan) akan memanjang lebih banyak, membuat bimetal melengkung ke arah logam yang memuai lebih sedikit (baja) — ini ditunjukkan huruf B. Sebaliknya, saat didinginkan (menyusut), lempeng melengkung ke arah berlawanan — ditunjukkan huruf C."},
+{n:26, tag:"Kebumian", text:`Pada kerak bumi terjadi induksi karena fluktuasi medan magnet dan arus listrik. Berdasarkan gambar, fenomena tersebut disebabkan interaksi antara …(A)… dan …(B)….`,
+  diagram:"solarwind", answer:["angin matahari","medan magnet bumi"],
+  explain:"Partikel bermuatan dari Matahari (angin matahari/solar wind) berinteraksi dengan medan magnet Bumi (magnetosfer), menciptakan fluktuasi medan magnet dan arus listrik terinduksi di kerak Bumi — fenomena ini juga menyebabkan aurora."},
+{n:27, tag:"Kebumian", text:`Gambar (a) dan (b) merupakan jenis pergerakan lempeng tektonik yang bergerak …(X)…. Pada gambar (b), lempeng samudra menghujam ke bawah lempeng benua dikarenakan lempeng samudra densitasnya …(Y)… dibandingkan lempeng benua.`,
+  diagram:"tectonic", answer:["konvergen / saling mendekat","lebih besar"],
+  explain:"Kedua gambar menunjukkan lempeng yang saling mendekat dan bertabrakan — disebut batas konvergen. Lempeng samudra menghunjam (subduksi) di bawah lempeng benua karena densitas batuan samudra (basalt) lebih besar dibanding batuan benua (granit)."},
+{n:28, tag:"Listrik", text:`Rangkaian terdiri dari resistor dan lampu (L1, L2, L3) dengan hambatan identik 1 Ω, dihubungkan ke baterai 10 V. Lampu yang menyala paling redup dan paling terang secara berurutan adalah A …. dan B …..`,
+  diagram:"circuit", answer:["lampu 2 (L2)","lampu 1 (L1)"],
+  explain:"L1 dialiri seluruh arus rangkaian (paling terang). L2 berada satu cabang paralel bersama cabang lain (L3+resistor); karena cabang L2 memiliki hambatan lebih kecil dari cabang satunya, arus pada cabang L3+resistor lebih kecil sehingga L2 mendapat proporsi arus lebih besar dari L3 — namun dibanding L1 tetap lebih redup karena terbagi. L3 berbagi hambatan dengan resistor tambahan sehingga menjadi yang paling redup."},
+{n:29, tag:"Astronomi", text:`Suatu planet mengelilingi matahari memiliki titik terdekat dan titik terjauh. Kelajuan planet menurut Hukum Kepler II adalah …(A)… ketika berada di titik terdekat dan …(B)… ketika berada di titik terjauh.`,
+  answer:["lebih cepat / dipercepat","lebih lambat"],
+  explain:"Hukum Kepler II menyatakan garis yang menghubungkan planet-Matahari menyapu luas area yang sama dalam waktu yang sama. Karena jari-jari lebih pendek di titik terdekat (perihelion), planet harus bergerak lebih cepat; sebaliknya lebih lambat di titik terjauh (aphelion)."},
+{n:30, tag:"Energi Terbarukan", text:`Desa Suka Bantu membangun PLTA skala kecil dengan debit 400 m³/s dan head 2 meter (ρ = 1000 kg/m³, g = 10 m/s²). Sistem mampu mengkonversi daya dari potensi aliran air sebesar …(A)… menjadi seluruh daya listrik yang digunakan warga, dengan efisiensi sistem sebesar …(B)…%.`,
+  diagram:"table_power", answer:["8000 (watt)","75 (%)"],
+  explain:"Daya potensial air: P = ρ·g·Q·h = 1000×10×400×2 = 8.000.000 W = 8000 kW. Total beban warga: (5×100)+(10×50)+(100×5)+(500×3)+(500×1)+(2500×1) = 500+500+500+1500+500+2500 = 6000 W. Efisiensi = 6000/8000 ×100% = 75%."},
+];
+
+/* ===================== SVG / DIAGRAM BUILDERS ===================== */
+const DIAGRAMS = {
+foodweb: `<svg viewBox="0 0 720 340" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif" font-size="13">
+<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#1F3D2B"/></marker></defs>
+<style>.b{fill:#FBFAF4;stroke:#1F3D2B;stroke-width:1.4;} .t{fill:#1F3D2B;} .e{stroke:#4C6857;stroke-width:1.3;marker-end:url(#ah);fill:none;}</style>
+<g>
+<rect class="b" x="300" y="10" width="110" height="34" rx="6"/><text class="t" x="355" y="31" text-anchor="middle">Rumput</text>
+<rect class="b" x="230" y="90" width="90" height="34" rx="6"/><text class="t" x="275" y="111" text-anchor="middle">Kelinci</text>
+<rect class="b" x="330" y="90" width="80" height="34" rx="6"/><text class="t" x="370" y="111" text-anchor="middle">Padi</text>
+<rect class="b" x="90" y="160" width="90" height="34" rx="6"/><text class="t" x="135" y="181" text-anchor="middle">Serigala</text>
+<rect class="b" x="220" y="160" width="110" height="34" rx="6"/><text class="t" x="275" y="181" text-anchor="middle">Burung Murai</text>
+<rect class="b" x="360" y="160" width="80" height="34" rx="6"/><text class="t" x="400" y="181" text-anchor="middle">Tikus</text>
+<rect class="b" x="200" y="240" width="80" height="34" rx="6"/><text class="t" x="240" y="261" text-anchor="middle">Elang</text>
+<rect class="b" x="500" y="90" width="90" height="34" rx="6"/><text class="t" x="545" y="111" text-anchor="middle">Serangga</text>
+<rect class="b" x="490" y="160" width="80" height="34" rx="6"/><text class="t" x="530" y="181" text-anchor="middle">Katak</text>
+<rect class="b" x="600" y="160" width="100" height="34" rx="6"/><text class="t" x="650" y="181" text-anchor="middle">Laba-laba</text>
+<rect class="b" x="440" y="240" width="70" height="34" rx="6"/><text class="t" x="475" y="261" text-anchor="middle">Ular</text>
+<rect class="b" x="540" y="240" width="160" height="34" rx="6"/><text class="t" x="620" y="261" text-anchor="middle">Burung Pemakan Serangga</text>
+<path class="e" d="M340,44 L280,90"/><path class="e" d="M360,44 L370,90"/><path class="e" d="M370,124 L400,160"/>
+<path class="e" d="M375,44 L540,90"/>
+<path class="e" d="M275,124 L145,160"/><path class="e" d="M285,124 L270,160"/><path class="e" d="M275,124 L245,240"/>
+<path class="e" d="M275,194 L245,240"/><path class="e" d="M400,194 L245,240"/>
+<path class="e" d="M545,124 L530,160"/><path class="e" d="M545,124 L650,160"/>
+<path class="e" d="M530,194 L480,240"/><path class="e" d="M530,194 L610,240"/>
+</g></svg>`,
+
+table_orangutan:`<table><tr><th>Pulau</th><th>Hewan</th></tr>
+<tr><td>Sumatera</td><td>Orang Utan Sumatera</td></tr>
+<tr><td>Kalimantan</td><td>Orang Utan Kalimantan</td></tr>
+<tr><td>Sulawesi</td><td>Tarsius</td></tr>
+<tr><td>Jawa</td><td>Owa Jawa</td></tr></table>`,
+
+leaves:`<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif" font-size="13">
+<style>.lab{fill:#1F3D2B;font-weight:600;} .fr{fill:#DE9F32;} .lf{fill:#5C8A5A;stroke:#3F6B3E;stroke-width:1.2;}</style>
+<g transform="translate(20,10)">
+  <ellipse class="fr" cx="90" cy="90" rx="80" ry="80" opacity=".12"/>
+  <g stroke="#3F6B3E" stroke-width="2" fill="none">
+    <line x1="90" y1="170" x2="90" y2="30"/>
+    <path d="M90,150 Q40,120 20,60"/><path d="M90,150 Q140,120 160,60"/>
+    <path d="M90,110 Q55,90 40,50"/><path d="M90,110 Q125,90 140,50"/>
+    <path d="M90,70 Q65,55 55,25"/><path d="M90,70 Q115,55 125,25"/>
+  </g>
+  <text class="lab" x="90" y="205" text-anchor="middle">Daun A (sejajar)</text>
+</g>
+<g transform="translate(240,10)">
+  <g stroke="#3F6B3E" stroke-width="2" fill="none">
+    <line x1="0" y1="180" x2="30" y2="20"/>
+    <line x1="10" y1="170" x2="80" y2="60"/>
+    <line x1="25" y1="130" x2="100" y2="45"/>
+    <line x1="40" y1="90" x2="115" y2="30"/>
+  </g>
+  <text class="lab" x="70" y="205" text-anchor="middle">Daun B (sejajar)</text>
+</g>
+<g transform="translate(430,10)">
+  <path class="lf" d="M90,170 C40,150 20,100 30,60 C45,20 70,15 90,20 C110,15 135,20 150,60 C160,100 140,150 90,170 Z"/>
+  <g stroke="#2C4A2C" stroke-width="1.4" fill="none">
+    <line x1="90" y1="160" x2="90" y2="25"/>
+    <path d="M90,110 Q60,90 40,55"/><path d="M90,110 Q120,90 140,55"/>
+    <path d="M90,70 Q70,55 55,30"/><path d="M90,70 Q110,55 125,30"/>
+  </g>
+  <text class="lab" x="90" y="205" text-anchor="middle">Daun C (menjari)</text>
+</g>
+</svg>`,
+
+heart_adrenalin:`<svg viewBox="0 0 620 300" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif" font-size="12">
+<style>.ax{stroke:#1F3D2B;stroke-width:1.5;} .gl{stroke:#C9D3BE;stroke-width:1;} .ln{stroke:#C24B3F;stroke-width:2.2;fill:none;} .dash{stroke:#2C4A6E;stroke-width:1.5;stroke-dasharray:5,4;}</style>
+<g transform="translate(55,20)">
+<line class="ax" x1="0" y1="0" x2="0" y2="240"/><line class="ax" x1="0" y1="240" x2="530" y2="240"/>
+<text x="-40" y="10" transform="rotate(-90 -40,10)" text-anchor="middle">Detak Jantung (bpm)</text>
+<text x="500" y="260">Waktu (menit)</text>
+<text x="-10" y="4" text-anchor="end">550</text><line class="gl" x1="0" y1="0" x2="530" y2="0"/>
+<text x="-10" y="80" text-anchor="end">450</text><line class="gl" x1="0" y1="80" x2="530" y2="80"/>
+<text x="-10" y="160" text-anchor="end">330</text><line class="gl" x1="0" y1="160" x2="530" y2="160"/>
+<text x="-10" y="240" text-anchor="end">250</text>
+<path class="ln" d="M0,168 Q15,150 30,168 T60,168 T90,168 T120,168 Q140,150 160,120 Q180,95 200,105 Q220,120 235,95 Q255,70 280,55 Q310,35 340,20 Q380,10 420,8 L500,8"/>
+<line class="dash" x1="120" y1="0" x2="120" y2="240"/>
+<text x="125" y="20" fill="#2C4A6E">Suntikan Adrenalin</text>
+</g>
+</svg>`,
+
+heart_rollercoaster:`<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif" font-size="11">
+<style>.ax{stroke:#1F3D2B;stroke-width:1.5;} .gl{stroke:#C9D3BE;stroke-width:1;} .raw{stroke:#2C4A6E;stroke-width:1.4;fill:none;} .avg{stroke:#4C8A57;stroke-width:2;fill:none;} .mk{fill:#C24B3F;font-weight:600;}</style>
+<g transform="translate(60,20)">
+<line class="ax" x1="0" y1="0" x2="0" y2="230"/><line class="ax" x1="0" y1="230" x2="540" y2="230"/>
+<text x="-42" y="0" transform="rotate(-90 -42,0)" text-anchor="middle">Detak Jantung (bpm)</text>
+<text x="470" y="255">Waktu</text>
+<text x="-8" y="4" text-anchor="end">170</text><line class="gl" x1="0" y1="0" x2="540" y2="0"/>
+<text x="-8" y="115" text-anchor="end">130</text><line class="gl" x1="0" y1="115" x2="540" y2="115"/>
+<text x="-8" y="230" text-anchor="end">90</text>
+<polyline class="raw" points="0,140 20,150 40,135 60,145 80,120 100,150 120,100 140,60 160,30 180,55 200,45 220,70 240,50 260,60 280,20 300,45 320,60 340,50 360,80 380,150 400,180 420,160 440,120 460,150 480,130 500,150 520,140 540,155"/>
+<polyline class="avg" points="0,150 60,145 120,135 180,100 240,85 300,80 360,90 420,120 480,130 540,140"/>
+<line x1="90" y1="0" x2="90" y2="230" stroke="#C24B3F" stroke-width="1.4" stroke-dasharray="4,4"/>
+<rect x="60" y="-14" width="60" height="18" fill="#DE9F32" rx="3"/><text class="mk" x="90" y="0" text-anchor="middle" fill="#1F3D2B">A</text>
+<line x1="450" y1="0" x2="450" y2="230" stroke="#C24B3F" stroke-width="1.4" stroke-dasharray="4,4"/>
+<rect x="420" y="-14" width="60" height="18" fill="#DE9F32" rx="3"/><text class="mk" x="450" y="0" text-anchor="middle" fill="#1F3D2B">B</text>
+</g>
+</svg>`,
+
+block_force:`<svg viewBox="0 0 560 190" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif" font-size="13">
+<style>.bx{fill:#EEF6EC;stroke:#1F3D2B;stroke-width:1.6;} .fl{stroke:#1F3D2B;stroke-width:2;} .ft{fill:#3F6B3E;stroke-width:2;}</style>
+<g transform="translate(20,10)">
+<rect x="0" y="90" width="230" height="8" fill="#C9D3BE"/><text x="110" y="115" text-anchor="middle" fill="#4C6857">Lantai licin</text>
+<rect class="bx" x="90" y="45" width="70" height="45"/>
+<line x1="10" y1="67" x2="80" y2="67" stroke="#3F6B3E" stroke-width="2.5" marker-end="url(#a1)"/>
+<defs><marker id="a1" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7z" fill="#3F6B3E"/></marker></defs>
+<text x="45" y="58" fill="#3F6B3E" font-weight="600">F</text>
+<text x="110" y="140" text-anchor="middle">(I)</text>
+</g>
+<g transform="translate(300,10)">
+<rect x="0" y="90" width="230" height="8" fill="#C9D3BE"/><text x="110" y="115" text-anchor="middle" fill="#4C6857">Lantai licin</text>
+<rect class="bx" x="70" y="45" width="70" height="45"/>
+<line x1="220" y1="67" x2="150" y2="67" stroke="#3F6B3E" stroke-width="2.5" marker-end="url(#a2)"/>
+<defs><marker id="a2" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7z" fill="#3F6B3E"/></marker></defs>
+<text x="185" y="58" fill="#3F6B3E" font-weight="600">F</text>
+<text x="110" y="140" text-anchor="middle">(II)</text>
+</g>
+</svg>`,
+
+incline:`<svg viewBox="0 0 340 240" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif" font-size="13">
+<polygon points="20,220 320,220 320,220 20,220" fill="none"/>
+<polygon points="20,220 320,220 20,40" fill="#2C4A6E" opacity=".85"/>
+<rect x="8" y="6" width="34" height="34" fill="#DE9F32" stroke="#1F3D2B" transform="rotate(30 25 23) translate(-2,4)"/>
+<line x1="20" y1="220" x2="320" y2="220" stroke="#1F3D2B" stroke-width="3"/>
+<text x="170" y="210" text-anchor="middle" fill="#EFF3EA" font-weight="600">20 / 40 / 60 cm</text>
+</svg>`,
+
+pulley:`<svg viewBox="0 0 560 260" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif" font-size="13">
+<style>.wl{stroke:#1F3D2B;stroke-width:2;fill:#FBFAF4;} .rp{stroke:#4C6857;stroke-width:1.6;fill:none;}</style>
+<g transform="translate(40,10)">
+<rect x="30" y="0" width="90" height="12" fill="#4C6857"/>
+<circle class="wl" cx="75" cy="40" r="20"/>
+<path class="rp" d="M55,40 Q40,110 55,180"/><path class="rp" d="M95,40 Q110,80 95,150"/>
+<rect x="45" y="180" width="60" height="34" fill="#DE9F32" stroke="#1F3D2B"/>
+<text x="75" y="200" text-anchor="middle" fill="#1F3D2B" font-weight="700">10kg</text>
+<text x="75" y="240" text-anchor="middle" font-weight="600">Katrol Tetap (Gamma)</text>
+</g>
+<g transform="translate(320,10)">
+<rect x="20" y="0" width="90" height="12" fill="#4C6857"/>
+<circle class="wl" cx="65" cy="35" r="17"/>
+<rect x="35" y="120" width="60" height="20" fill="#FBFAF4" stroke="#1F3D2B"/>
+<circle class="wl" cx="65" cy="130" r="15"/>
+<rect x="35" y="180" width="60" height="34" fill="#DE9F32" stroke="#1F3D2B"/>
+<text x="65" y="200" text-anchor="middle" fill="#1F3D2B" font-weight="700">10kg</text>
+<path class="rp" d="M50,35 Q30,90 50,130"/><path class="rp" d="M80,35 Q120,60 80,130"/><path class="rp" d="M65,52 L65,115"/>
+<text x="65" y="240" text-anchor="middle" font-weight="600">Katrol Majemuk (Theta)</text>
+</g>
+</svg>`,
+
+manometer:`<svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif" font-size="13">
+<style>.gl{fill:#BFE0F0;opacity:.55;stroke:#2C4A6E;stroke-width:1.4;} .tb{stroke:#2C4A6E;stroke-width:2;fill:none;}</style>
+<path class="tb" d="M30,20 L30,200 L110,200 L110,120 L170,120 L170,200 L250,200 L250,120 L320,120 L320,200 L390,200 L390,20"/>
+<rect class="gl" x="26" y="90" width="12" height="110"/>
+<rect class="gl" x="106" y="140" width="12" height="60"/>
+<rect class="gl" x="166" y="140" width="12" height="60"/>
+<rect class="gl" x="246" y="140" width="12" height="60"/>
+<rect class="gl" x="316" y="90" width="12" height="110"/>
+<rect class="gl" x="386" y="30" width="12" height="170"/>
+<line x1="10" y1="90" x2="400" y2="90" stroke="#C9D3BE" stroke-dasharray="4,3"/>
+<text x="32" y="215" text-anchor="middle" font-weight="700">A</text>
+<text x="112" y="215" text-anchor="middle" font-weight="700">B</text>
+<text x="252" y="215" text-anchor="middle" font-weight="700">C</text>
+<text x="392" y="215" text-anchor="middle" font-weight="700">D</text>
+<text x="6" y="60" font-size="11">h</text>
+<line x1="12" y1="20" x2="12" y2="90" stroke="#1F3D2B" marker-start="url(#d1)" marker-end="url(#d2)"/>
+<defs><marker id="d1" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0L8,4L0,8Z" fill="#1F3D2B"/></marker>
+<marker id="d2" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M8,0L0,4L8,8Z" fill="#1F3D2B"/></marker></defs>
+</svg>`,
+
+hydraulic:`<svg viewBox="0 0 560 240" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif" font-size="12">
+<style>.pi{fill:#BFE0F0;stroke:#2C4A6E;stroke-width:1.6;} .tb{stroke:#2C4A6E;stroke-width:2;fill:none;}</style>
+<g transform="translate(10,10)">
+<path class="tb" d="M20,20 L20,140 L60,140 L60,180 L150,180 L150,60 L190,60 L190,20"/>
+<rect class="pi" x="16" y="60" width="10" height="80"/>
+<rect class="pi" x="146" y="70" width="10" height="110"/>
+<polygon points="90,10 150,10 180,10" fill="#C24B3F"/>
+<rect x="80" y="4" width="80" height="14" fill="#C24B3F"/>
+<text x="120" y="205" text-anchor="middle" font-weight="600">P — Sistem Hidrolik</text>
+<text x="20" y="150" font-size="10">F₁↓</text><text x="150" y="55" font-size="10">↑F₂</text>
+</g>
+<g transform="translate(350,20)">
+<rect x="0" y="60" width="180" height="120" fill="#DDE7D6" stroke="#2C4A6E" stroke-width="2"/>
+<path d="M30,60 Q90,140 150,60" fill="#BFE0F0" opacity=".6"/>
+<polygon points="60,20 120,20 140,60 40,60" fill="#8C99A6" stroke="#1F3D2B"/>
+<line x1="90" y1="10" x2="90" y2="20" stroke="#1F3D2B" stroke-width="2"/>
+<text x="90" y="200" text-anchor="middle" font-weight="600">Q — Kapal di Dok</text>
+</g>
+</svg>`,
+
+heating_curve:`<svg viewBox="0 0 480 240" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif" font-size="13">
+<line x1="40" y1="20" x2="40" y2="200" stroke="#1F3D2B" stroke-width="1.6"/>
+<line x1="40" y1="200" x2="450" y2="200" stroke="#1F3D2B" stroke-width="1.6"/>
+<text x="10" y="15" transform="rotate(-90 10,15)">Suhu</text>
+<text x="420" y="220">Energi</text>
+<polyline points="40,200 110,140 190,140 260,60 340,60 420,20" fill="none" stroke="#C24B3F" stroke-width="2.4"/>
+<text x="110" y="160" font-weight="600">Fase 1</text>
+<text x="330" y="80" font-weight="600">Fase 2</text>
+</svg>`,
+
+table_latent:`<table><tr><th>Bahan</th><th>Kalor Laten (J/kg)</th></tr>
+<tr><td>Tembaga</td><td>207.000</td></tr><tr><td>Emas</td><td>628.000</td></tr>
+<tr><td>Aluminium</td><td>396.000</td></tr><tr><td>Besi</td><td>247.000</td></tr>
+<tr><td>Nikel</td><td>293.000</td></tr></table>`,
+
+bimetal:`<svg viewBox="0 0 480 220" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif" font-size="13">
+<style>.br{fill:#DE9F32;} .st{fill:#8FA6BE;}</style>
+<g transform="translate(20,20)">
+<rect class="br" x="0" y="0" width="10" height="150"/><rect class="st" x="10" y="0" width="10" height="150"/>
+<text x="10" y="170" text-anchor="middle" font-weight="700">A</text>
+</g>
+<g transform="translate(190,10)">
+<path class="br" d="M15,0 Q -30,90 15,170 L25,170 Q -18,90 25,0 Z"/>
+<path class="st" d="M25,0 Q -18,90 25,170 L35,170 Q -8,90 35,0 Z"/>
+<text x="15" y="190" text-anchor="middle" font-weight="700">B</text>
+</g>
+<g transform="translate(360,10)">
+<path class="br" d="M0,0 Q 45,90 0,170 L10,170 Q 55,90 10,0 Z"/>
+<path class="st" d="M10,0 Q 55,90 10,170 L20,170 Q 65,90 20,0 Z"/>
+<text x="15" y="190" text-anchor="middle" font-weight="700">C</text>
+</g>
+<text x="15" y="18" font-weight="600" fill="#DE9F32">■ Kuningan</text>
+<text x="15" y="34" font-weight="600" fill="#8FA6BE">■ Baja</text>
+</svg>`,
+
+solarwind:`<svg viewBox="0 0 480 220" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif" font-size="12">
+<circle cx="70" cy="110" r="55" fill="#DE9F32"/>
+<g stroke="#DE9F32" stroke-width="3">
+<line x1="130" y1="80" x2="180" y2="60"/><line x1="135" y1="110" x2="195" y2="105"/><line x1="130" y1="140" x2="180" y2="160"/>
+</g>
+<text x="70" y="115" text-anchor="middle" fill="#5c3a0c" font-weight="700">Matahari</text>
+<circle cx="360" cy="110" r="26" fill="#2C4A6E"/>
+<text x="360" y="115" text-anchor="middle" fill="#EFF3EA" font-size="11" font-weight="700">Bumi</text>
+<g fill="none" stroke="#2C4A6E" stroke-width="1.6">
+<path d="M360,60 C300,30 300,190 360,160"/>
+<path d="M360,50 C270,10 270,210 360,170"/>
+<path d="M360,40 C240,0 240,220 360,180"/>
+</g>
+<text x="230" y="20" fill="#4C6857">Angin Matahari →</text>
+<text x="300" y="200" fill="#2C4A6E">Medan magnet Bumi</text>
+</svg>`,
+
+tectonic:`<svg viewBox="0 0 480 220" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif" font-size="12">
+<rect x="0" y="0" width="480" height="220" fill="#EAF3F8"/>
+<rect x="0" y="60" width="200" height="30" fill="#2C4A6E"/>
+<rect x="280" y="40" width="200" height="50" fill="#8C6A3F"/>
+<polygon points="0,90 220,90 240,130 0,220" fill="#4C6857"/>
+<polygon points="280,90 240,130 480,220 480,90" fill="#6B8F6B"/>
+<polygon points="300,90 330,30 360,90" fill="#C24B3F"/>
+<line x1="360" y1="30" x2="360" y2="10" stroke="#C24B3F" stroke-width="3" marker-end="url(#av)"/>
+<defs><marker id="av" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,8L4,0L8,8Z" fill="#C24B3F"/></marker></defs>
+<line x1="150" y1="95" x2="200" y2="95" stroke="#1F3D2B" stroke-width="2" marker-end="url(#av2)"/>
+<line x1="350" y1="95" x2="290" y2="95" stroke="#1F3D2B" stroke-width="2" marker-end="url(#av2)"/>
+<defs><marker id="av2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0L6,3L0,6Z" fill="#1F3D2B"/></marker></defs>
+<text x="60" y="50" font-weight="600">Kerak Samudra</text>
+<text x="330" y="20" font-weight="600">Kerak Benua</text>
+<text x="140" y="200" font-weight="600">Subduksi →</text>
+</svg>`,
+
+circuit:`<svg viewBox="0 0 480 220" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif" font-size="12">
+<style>.wr{stroke:#1F3D2B;stroke-width:2;fill:none;} .cp{fill:#FBFAF4;stroke:#1F3D2B;stroke-width:1.6;}</style>
+<line class="wr" x1="20" y1="180" x2="20" y2="60"/>
+<line class="wr" x1="20" y1="60" x2="90" y2="60"/>
+<circle class="cp" cx="105" cy="60" r="15"/><text x="105" y="64" text-anchor="middle" font-weight="700">L1</text>
+<line class="wr" x1="120" y1="60" x2="160" y2="60"/>
+<line class="wr" x1="160" y1="60" x2="160" y2="25"/><line class="wr" x1="160" y1="25" x2="230" y2="25"/>
+<circle class="cp" cx="245" cy="25" r="15"/><text x="245" y="29" text-anchor="middle" font-weight="700">L2</text>
+<line class="wr" x1="260" y1="25" x2="320" y2="25"/><line class="wr" x1="320" y1="25" x2="320" y2="60"/>
+<line class="wr" x1="160" y1="60" x2="160" y2="90"/><line class="wr" x1="160" y1="90" x2="200" y2="90"/>
+<circle class="cp" cx="215" cy="90" r="15"/><text x="215" y="94" text-anchor="middle" font-weight="700">L3</text>
+<path class="wr" d="M230,90 h20 l4,-8 l8,16 l8,-16 l8,16 l8,-16 l4,8 h20"/>
+<text x="300" y="80" font-size="10">Resistor</text>
+<line class="wr" x1="320" y1="90" x2="320" y2="60"/>
+<line class="wr" x1="320" y1="60" x2="360" y2="60"/>
+<circle class="cp" cx="375" cy="60" r="15"/><text x="375" y="64" text-anchor="middle" font-size="9">lampu</text>
+<line class="wr" x1="390" y1="60" x2="440" y2="60"/><line class="wr" x1="440" y1="60" x2="440" y2="180"/>
+<line class="wr" x1="440" y1="180" x2="20" y2="180"/>
+<line class="wr" x1="210" y1="170" x2="210" y2="190"/><line class="wr" x1="200" y1="180" x2="220" y2="180"/>
+<line x1="200" y1="175" x2="220" y2="175" class="wr"/><line x1="203" y1="185" x2="217" y2="185" class="wr" stroke-width="4"/>
+<text x="210" y="205" text-anchor="middle" font-size="10">Baterai 10V</text>
+</svg>`,
+
+table_power:`<table><tr><th>Komponen / Alat</th><th>Daya (W)</th><th>Jumlah</th></tr>
+<tr><td>Lampu Penerangan Rumah</td><td>5</td><td>100</td></tr>
+<tr><td>Penerangan Jalan</td><td>10</td><td>50</td></tr>
+<tr><td>Speaker Tempat Ibadah</td><td>100</td><td>5</td></tr>
+<tr><td>Sekolah</td><td>500</td><td>3</td></tr>
+<tr><td>Kantor Desa</td><td>500</td><td>1</td></tr>
+<tr><td>Penggilingan Padi</td><td>2500</td><td>1</td></tr></table>
+<div style="margin-top:8px;font-size:12px;color:#4C6857;">Debit = 400 m³/s · head = 2 m · ρ = 1000 kg/m³ · g = 10 m/s²</div>`,
+
+fig_wasp:`<svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif" font-size="12">
+<ellipse cx="120" cy="110" rx="90" ry="80" fill="#8FBF6B" stroke="#3F6B3E" stroke-width="2"/>
+<ellipse cx="120" cy="110" rx="55" ry="48" fill="#C24B3F" opacity=".5"/>
+<circle cx="120" cy="150" r="10" fill="#F3EADD" stroke="#3F6B3E"/>
+<text x="120" y="15" text-anchor="middle" font-weight="600">Potongan buah Ficus</text>
+<g transform="translate(260,90)">
+<ellipse cx="0" cy="0" rx="22" ry="10" fill="#2C2C2C"/>
+<circle cx="-16" cy="-2" r="8" fill="#2C2C2C"/>
+<line x1="-6" y1="6" x2="-16" y2="24" stroke="#2C2C2C" stroke-width="2"/>
+<line x1="4" y1="8" x2="0" y2="26" stroke="#2C2C2C" stroke-width="2"/>
+<line x1="12" y1="4" x2="24" y2="16" stroke="#2C2C2C" stroke-width="2"/>
+</g>
+<text x="260" y="150" text-anchor="middle" font-weight="600">Tawon ara (Insecta)</text>
+</svg>`,
+};
+
+/* ===================== STATE ===================== */
+let current = 0;
+let userAnswers = Array(QUESTIONS.length).fill(null).map(()=>({a:"",b:""}));
+let submitted = false;
+let timeLeft = 60*60;
+let timerInterval = null;
+const RING_CIRC = 213.6;
+
+function normalize(s){return (s||"").toLowerCase().trim().replace(/\s+/g," ").replace(/[.]/g,"");}
+function altList(str){return str.split("/").map(s=>normalize(s.trim()));}
+function checkAnswer(userVal, correctStr){
+  const u = normalize(userVal);
+  if(!u) return false;
+  const alts = altList(correctStr);
+  return alts.some(alt=> u===alt || (u.length>2 && (alt.includes(u)||u.includes(alt))) );
+}
+
+/* ===================== RENDER: NAV GRID ===================== */
+function buildNavGrid(){
+  const grid = document.getElementById('gridNums');
+  grid.innerHTML='';
+  QUESTIONS.forEach((q,i)=>{
+    const b = document.createElement('button');
+    b.className='qbtn'; b.textContent = q.n;
+    b.onclick = ()=>{ current=i; renderQuestion(); };
+    grid.appendChild(b);
+  });
+  refreshNavGrid();
+}
+function refreshNavGrid(){
+  const btns = document.querySelectorAll('.qbtn');
+  btns.forEach((b,i)=>{
+    b.classList.remove('current','answered','correct','wrong');
+    const ans = userAnswers[i];
+    const filled = ans.a.trim()!=="" || ans.b.trim()!=="";
+    if(submitted){
+      const okA = checkAnswer(ans.a, QUESTIONS[i].answer[0]);
+      const okB = checkAnswer(ans.b, QUESTIONS[i].answer[1]);
+      b.classList.add((okA&&okB)?'correct':'wrong');
+    } else {
+      if(i===current) b.classList.add('current');
+      else if(filled) b.classList.add('answered');
+    }
+  });
+  const answeredN = userAnswers.filter(a=>a.a.trim()!==""&&a.b.trim()!=="").length;
+  document.getElementById('answeredCount').textContent = `${answeredN} / ${QUESTIONS.length} terjawab`;
+}
+
+/* ===================== RENDER: QUESTION ===================== */
+function renderQuestion(){
+  const q = QUESTIONS[current];
+  const card = document.getElementById('card');
+  const diagHtml = q.diagram ? `<div class="diagram">${DIAGRAMS[q.diagram]}</div>` : "";
+  card.innerHTML = `
+    <div class="qmeta">
+      <div class="qnum">Soal ${q.n} / ${QUESTIONS.length}</div>
+      <div class="qtag">${q.tag}</div>
+    </div>
+    <div class="qtext">${q.text}</div>
+    ${diagHtml}
+    <div class="answers">
+      <div class="field">
+        <label>Jawaban (A)</label>
+        <input type="text" id="inpA" placeholder="Tulis jawaban A..." value="${userAnswers[current].a.replace(/"/g,'&quot;')}">
+      </div>
+      <div class="field">
+        <label>Jawaban (B)</label>
+        <input type="text" id="inpB" placeholder="Tulis jawaban B..." value="${userAnswers[current].b.replace(/"/g,'&quot;')}">
+      </div>
+    </div>
+    <div class="navbtns">
+      <button class="nav" id="prevBtn" ${current===0?'disabled':''} onclick="goPrev()">← Sebelumnya</button>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);">Soal ${current+1} dari ${QUESTIONS.length}</div>
+      <button class="nav primary" id="nextBtn" onclick="goNext()">${current===QUESTIONS.length-1?'Selesai →':'Berikutnya →'}</button>
+    </div>
+  `;
+  document.getElementById('inpA').addEventListener('input', e=>{userAnswers[current].a=e.target.value; refreshNavGrid();});
+  document.getElementById('inpB').addEventListener('input', e=>{userAnswers[current].b=e.target.value; refreshNavGrid();});
+  refreshNavGrid();
+}
+function goPrev(){ if(current>0){current--; renderQuestion();} }
+function goNext(){ if(current<QUESTIONS.length-1){current++; renderQuestion();} else { confirmSubmit(); } }
+
+/* ===================== TIMER ===================== */
+function startTimer(){
+  document.getElementById('timerWrap').classList.remove('hidden');
+  updateTimerDisplay();
+  timerInterval = setInterval(()=>{
+    timeLeft--;
+    updateTimerDisplay();
+    if(timeLeft<=0){ clearInterval(timerInterval); submitExam(true); }
+  },1000);
+}
+function updateTimerDisplay(){
+  const m = Math.floor(timeLeft/60), s = timeLeft%60;
+  document.getElementById('timerNum').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  const frac = timeLeft/(60*60);
+  document.getElementById('timerProg').style.strokeDashoffset = RING_CIRC*(1-frac);
+  const ring = document.getElementById('timerRing');
+  if(timeLeft<=300) ring.classList.add('warn'); else ring.classList.remove('warn');
+}
+
+/* ===================== SUBMIT / RESULTS ===================== */
+function confirmSubmit(){
+  const answeredN = userAnswers.filter(a=>a.a.trim()!==""&&a.b.trim()!=="").length;
+  const msg = answeredN < QUESTIONS.length
+    ? `Kamu baru menjawab ${answeredN} dari ${QUESTIONS.length} soal. Yakin ingin mengumpulkan ujian sekarang?`
+    : `Kumpulkan ujian sekarang? Jawaban tidak dapat diubah setelah dikumpulkan.`;
+  if(confirm(msg)) submitExam(false);
+}
+function submitExam(auto){
+  if(submitted) return;
+  submitted = true;
+  clearInterval(timerInterval);
+  document.getElementById('examLayout').classList.add('hidden');
+  document.getElementById('timerWrap').classList.add('hidden');
+  renderResults(auto);
+}
+function renderResults(auto){
+  let correctCount=0;
+  let rows='';
+  QUESTIONS.forEach((q,i)=>{
+    const ua = userAnswers[i];
+    const okA = checkAnswer(ua.a, q.answer[0]);
+    const okB = checkAnswer(ua.b, q.answer[1]);
+    if(okA) correctCount+=0.5;
+    if(okB) correctCount+=0.5;
+    const ok = okA && okB;
+    const diagHtml = q.diagram ? `<div class="diagram">${DIAGRAMS[q.diagram]}</div>` : "";
+    rows += `
+      <div class="review-item">
+        <div class="review-head">
+          <div class="review-num">Soal ${q.n}</div>
+          <span class="qtag">${q.tag}</span>
+          <span class="badge ${ok?'ok':'bad'}" style="margin-left:auto;">${ok? 'Benar':(okA||okB?'Sebagian':'Salah')}</span>
+        </div>
+        <div class="qtext" style="font-size:14px;">${q.text}</div>
+        ${diagHtml}
+        <div class="ans-row">
+          <div>Jawabanmu: <span class="yours">A: ${ua.a||'—'}</span> · <span class="yours">B: ${ua.b||'—'}</span></div>
+          <div>Kunci: <span class="keys">A: ${q.answer[0]}</span> · <span class="keys">B: ${q.answer[1]}</span></div>
+        </div>
+        <div class="explain"><b>Pembahasan:</b> ${q.explain}</div>
+      </div>`;
+  });
+  const pct = Math.round((correctCount/QUESTIONS.length)*100);
+  const res = document.getElementById('results');
+  res.classList.remove('hidden');
+  res.innerHTML = `
+    <div class="score-hero">
+      ${auto? `<div style="color:var(--coral);font-family:'IBM Plex Mono',monospace;font-size:12px;margin-bottom:10px;">⏱ Waktu habis — ujian dikumpulkan otomatis</div>`:''}
+      <div class="big">${pct}%</div>
+      <div class="lbl">Skor total · ${correctCount.toFixed(1)} dari ${QUESTIONS.length} poin</div>
+    </div>
+    ${rows}
+  `;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ===================== START ===================== */
+function startExam(){
+  document.getElementById('intro').classList.add('hidden');
+  document.getElementById('examLayout').classList.remove('hidden');
+  buildNavGrid();
+  renderQuestion();
+  startTimer();
+}
+</script>
+</body>
+</html>
